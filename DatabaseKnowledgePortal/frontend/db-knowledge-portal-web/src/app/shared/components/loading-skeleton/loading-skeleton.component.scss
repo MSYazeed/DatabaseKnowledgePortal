@@ -1,0 +1,24 @@
+.skeleton-wrap {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-row {
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(101, 124, 160, 0.18) 20%, rgba(159, 178, 212, 0.34) 50%, rgba(101, 124, 160, 0.18) 80%);
+  background-size: 240% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

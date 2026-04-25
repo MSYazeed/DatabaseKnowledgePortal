@@ -1,0 +1,245 @@
+@use './styles/workflow-discovery-guided';
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+	color-scheme: dark;
+
+	--bg: #0a111f;
+	--bg-soft: #111a2b;
+	--bg-elevated: #162238;
+	--surface: rgba(21, 33, 53, 0.72);
+	--surface-strong: #1b2942;
+	--surface-hover: #223657;
+	--line: rgba(128, 157, 207, 0.25);
+
+	--text: #ecf3ff;
+	--text-muted: #9fb2d4;
+	--text-dim: #7d8fb0;
+
+	--accent: #49d6c5;
+	--accent-strong: #2ad2bf;
+	--accent-muted: rgba(73, 214, 197, 0.18);
+
+	--danger: #ff6d8d;
+	--warning: #f4b85b;
+	--success: #7ce6a9;
+
+	--radius-sm: 10px;
+	--radius-md: 16px;
+	--radius-lg: 22px;
+
+	--shadow-soft: 0 8px 30px rgba(0, 8, 20, 0.35);
+	--shadow-focus: 0 0 0 3px rgba(73, 214, 197, 0.22);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+	color: var(--text);
+	background:
+		radial-gradient(circle at 10% 10%, rgba(40, 96, 170, 0.22), transparent 30%),
+		radial-gradient(circle at 90% 80%, rgba(73, 214, 197, 0.11), transparent 35%),
+		linear-gradient(155deg, #08101f 0%, #0b1425 45%, #091324 100%);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+}
+
+p {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+}
+
+.page {
+	padding: 28px 30px 36px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	animation: page-enter 0.35s ease;
+}
+
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 18px;
+}
+
+.page-title {
+	font-size: clamp(1.35rem, 1vw + 1.1rem, 1.95rem);
+	font-weight: 600;
+}
+
+.page-subtitle {
+	margin-top: 7px;
+	max-width: 80ch;
+}
+
+.grid {
+	display: grid;
+	gap: 16px;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-soft);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+.card-header {
+	padding: 18px 20px 0;
+}
+
+.card-title {
+	font-size: 1.02rem;
+	font-weight: 600;
+}
+
+.card-body {
+	padding: 18px 20px 20px;
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 11px;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	background: rgba(125, 143, 176, 0.12);
+	color: var(--text-muted);
+	font-size: 0.78rem;
+	line-height: 1;
+}
+
+.ghost-button,
+.primary-button {
+	border: 1px solid transparent;
+	border-radius: 11px;
+	padding: 9px 13px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.ghost-button {
+	background: rgba(159, 178, 212, 0.12);
+	border-color: var(--line);
+	color: var(--text);
+}
+
+.ghost-button:hover {
+	background: rgba(159, 178, 212, 0.19);
+}
+
+.primary-button {
+	background: linear-gradient(130deg, var(--accent) 0%, #4ab4de 100%);
+	color: #05121e;
+	font-weight: 600;
+}
+
+.primary-button:hover {
+	filter: brightness(1.06);
+	transform: translateY(-1px);
+}
+
+.input,
+.textarea {
+	width: 100%;
+	border: 1px solid var(--line);
+	background: rgba(17, 26, 43, 0.9);
+	color: var(--text);
+	border-radius: 11px;
+	padding: 11px 12px;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input:focus,
+.textarea:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: var(--shadow-focus);
+}
+
+.textarea {
+	resize: vertical;
+	min-height: 100px;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.table th,
+.table td {
+	padding: 10px 8px;
+	border-bottom: 1px solid rgba(128, 157, 207, 0.15);
+	text-align: left;
+	vertical-align: top;
+}
+
+.table th {
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	color: var(--text-dim);
+	text-transform: uppercase;
+}
+
+.table td {
+	color: var(--text-muted);
+}
+
+.muted {
+	color: var(--text-dim);
+}
+
+@keyframes page-enter {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (max-width: 1024px) {
+	.page {
+		padding: 22px 18px 26px;
+	}
+}

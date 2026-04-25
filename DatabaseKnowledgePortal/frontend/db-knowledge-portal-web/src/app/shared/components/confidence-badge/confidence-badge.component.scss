@@ -1,0 +1,26 @@
+.confidence {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  border: 1px solid transparent;
+}
+
+.confidence.high {
+  color: #7ce6a9;
+  border-color: rgba(124, 230, 169, 0.4);
+  background: rgba(124, 230, 169, 0.13);
+}
+
+.confidence.medium {
+  color: #f4b85b;
+  border-color: rgba(244, 184, 91, 0.4);
+  background: rgba(244, 184, 91, 0.14);
+}
+
+.confidence.low {
+  color: #ff9bb2;
+  border-color: rgba(255, 155, 178, 0.42);
+  background: rgba(255, 109, 141, 0.14);
+}

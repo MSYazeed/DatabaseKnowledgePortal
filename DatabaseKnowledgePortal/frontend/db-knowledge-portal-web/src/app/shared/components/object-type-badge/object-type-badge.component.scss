@@ -1,0 +1,36 @@
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.type-badge.table {
+  background: rgba(73, 214, 197, 0.14);
+  border-color: rgba(73, 214, 197, 0.33);
+  color: #8deadc;
+}
+
+.type-badge.column {
+  background: rgba(244, 184, 91, 0.13);
+  border-color: rgba(244, 184, 91, 0.33);
+  color: #f6cb7d;
+}
+
+.type-badge.view {
+  background: rgba(75, 155, 248, 0.13);
+  border-color: rgba(75, 155, 248, 0.34);
+  color: #9ac5ff;
+}
+
+.type-badge.proc {
+  background: rgba(255, 109, 141, 0.14);
+  border-color: rgba(255, 109, 141, 0.35);
+  color: #ff9bb2;
+}

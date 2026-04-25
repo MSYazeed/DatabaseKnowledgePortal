@@ -1,0 +1,290 @@
+.controls {
+  padding: 14px;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(260px, 1.2fr);
+  gap: 14px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-label {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(17, 26, 43, 0.65);
+  color: var(--text-muted);
+  padding: 7px 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+  border-color: rgba(73, 214, 197, 0.38);
+  color: var(--text);
+}
+
+.filter-chip.active {
+  color: var(--text);
+  border-color: rgba(73, 214, 197, 0.6);
+  background: rgba(73, 214, 197, 0.17);
+}
+
+.search-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rules-card h3,
+.warning-card h3 {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+}
+
+.rules-card ul,
+.warning-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.group-list {
+  display: grid;
+  gap: 12px;
+}
+
+.group-card {
+  padding: 12px;
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.group-header h3 {
+  font-size: 0.98rem;
+}
+
+.chain-list {
+  display: grid;
+  gap: 8px;
+}
+
+.chain-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(12, 21, 36, 0.72);
+  overflow: hidden;
+}
+
+.chain-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px;
+}
+
+.chain-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.chain-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chain-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.chain-route strong {
+  color: var(--text);
+}
+
+.arrow {
+  color: var(--text-dim);
+}
+
+.summary-badges {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.chain-body {
+  border-top: 1px solid rgba(128, 157, 207, 0.2);
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meta-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(17, 27, 43, 0.62);
+}
+
+.meta-card h4 {
+  margin: 0;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.meta-card p {
+  margin-top: 7px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.service-card {
+  grid-column: span 2;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.service-list {
+  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.service-pill {
+  font-size: 0.75rem;
+}
+
+.link-table {
+  font-size: 0.83rem;
+}
+
+.source-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.source-cell strong {
+  color: var(--text);
+}
+
+.source-cell small {
+  color: var(--text-dim);
+}
+
+.evidence-cell {
+  max-width: 520px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.confidence-pill.high {
+  border-color: rgba(124, 230, 169, 0.5);
+  background: rgba(124, 230, 169, 0.16);
+  color: #b7f5d2;
+}
+
+.confidence-pill.medium {
+  border-color: rgba(244, 184, 91, 0.5);
+  background: rgba(244, 184, 91, 0.15);
+  color: #ffd89c;
+}
+
+.confidence-pill.low {
+  border-color: rgba(255, 109, 141, 0.5);
+  background: rgba(255, 109, 141, 0.15);
+  color: #ffb4c5;
+}
+
+.signal-pill.strong {
+  border-color: rgba(124, 230, 169, 0.5);
+  background: rgba(124, 230, 169, 0.16);
+  color: #b7f5d2;
+}
+
+.signal-pill.review {
+  border-color: rgba(244, 184, 91, 0.5);
+  background: rgba(244, 184, 91, 0.15);
+  color: #ffd89c;
+}
+
+@media (max-width: 1240px) {
+  .control-row {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-card {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .chain-summary {
+    flex-direction: column;
+  }
+
+  .summary-badges {
+    justify-content: flex-start;
+  }
+
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

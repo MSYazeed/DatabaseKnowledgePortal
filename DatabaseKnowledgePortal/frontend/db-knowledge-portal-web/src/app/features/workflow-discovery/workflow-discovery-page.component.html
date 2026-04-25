@@ -1,0 +1,840 @@
+<section class="page workflow-discovery-guided">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Workflow Discovery</h2>
+      <p class="page-subtitle">
+        Browse likely workflows across the codebase, then refine with natural-language search to inspect prerequisites, fields, and linked API/DB/XML sources.
+      </p>
+    </div>
+  </header>
+
+  <article class="card read-guide-card">
+    <div class="card-body">
+      <details class="guide-details">
+        <summary>
+          <strong>How to read this page</strong>
+          <span class="help-icon" [title]="termHelp('workflow')" aria-label="Workflow help">?</span>
+        </summary>
+        <p class="muted">
+          A workflow is a likely end-to-end path for a business task. Use this page to see what likely happens, what should exist first, and what inputs are usually needed.
+        </p>
+        <ul class="guide-list">
+          <li>
+            <strong>Workflows:</strong>
+            likely action paths for tasks like creating, assigning, or sending.
+          </li>
+          <li>
+            <strong>Prerequisites:</strong>
+            records or entities that should already exist before the task can succeed.
+          </li>
+          <li>
+            <strong>Fields:</strong>
+            values users or upstream systems likely need to provide.
+          </li>
+          <li>
+            <strong>Linked sources:</strong>
+            API, DB, and XML references that explain where the workflow evidence comes from.
+          </li>
+        </ul>
+      </details>
+    </div>
+  </article>
+
+  <article class="card controls-card">
+    <div class="controls-grid">
+      <label class="query-group" for="workflow-query">
+        <span class="control-label">Workflow Search</span>
+        <input
+          id="workflow-query"
+          class="input"
+          placeholder="Try: participant books a course, create event, assign participant"
+          [value]="query()"
+          (input)="updateQuery($any($event.target).value)" />
+      </label>
+
+      <div class="control-group">
+        <span class="control-label">Quick Phrases</span>
+        <div class="chip-row">
+          @for (phrase of quickPhrases; track phrase) {
+            <button type="button" class="filter-chip" (click)="applyQuickPhrase(phrase)">
+              {{ phrase }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Catalog Grouping</span>
+        <div class="chip-row">
+          @for (option of groupByOptions; track option) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="groupBy() === option"
+              (click)="setGroupBy(option)">
+              {{ option === 'entity' ? 'By Entity' : option === 'verb' ? 'By Verb' : 'None' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Catalog Sorting</span>
+        <div class="chip-row">
+          @for (option of sortByOptions; track option) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="sortBy() === option"
+              (click)="setSortBy(option)">
+              {{ option === 'confidence' ? 'Confidence' : option === 'relevance' ? 'Relevance' : 'Name' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Max Results</span>
+        <div class="chip-row">
+          @for (count of maxResultOptions; track count) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="maxResults() === count"
+              (click)="setMaxResults(count)">
+              {{ count }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <span class="pill">Discovered Workflows: {{ catalogWorkflows().length }}</span>
+      <span class="pill">Workflow Matches: {{ matches().length }}</span>
+      <span class="pill">Feature Recipes: {{ recipes().length }}</span>
+      <span class="pill">Generated: {{ (catalogResult()?.generatedAtUtc ?? '') | date: 'short' }}</span>
+    </div>
+
+    @if (catalogGroups().length > 0) {
+      <div class="status-row grouped-row">
+        @for (group of catalogGroups(); track group.groupKey) {
+          <span class="pill">{{ groupLabel(group.groupBy) }}: {{ group.groupKey }} ({{ group.count }})</span>
+        }
+      </div>
+    }
+  </article>
+
+  @if (rules().length > 0) {
+    <article class="card rules-card">
+      <div class="card-body">
+        <h3>Inference Rules</h3>
+        <ul>
+          @for (rule of rules(); track rule) {
+            <li>{{ rule }}</li>
+          }
+        </ul>
+      </div>
+    </article>
+  }
+
+  <article class="card review-aids-card">
+    <div class="card-body review-aids-body">
+      <section>
+        <h3>Workflow Count By Verb</h3>
+        <div class="tag-row compact-row">
+          @for (item of verbSummary().slice(0, 12); track item.key) {
+            <span class="pill">{{ item.key }}: {{ item.count }} (H {{ item.highConfidenceCount }} / M {{ item.mediumConfidenceCount }} / L {{ item.lowConfidenceCount }})</span>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h3>Workflow Count By Entity</h3>
+        <div class="tag-row compact-row">
+          @for (item of entitySummary().slice(0, 12); track item.key) {
+            <span class="pill">{{ item.key }}: {{ item.count }} (H {{ item.highConfidenceCount }} / M {{ item.mediumConfidenceCount }} / L {{ item.lowConfidenceCount }})</span>
+          }
+        </div>
+      </section>
+
+      @if (weakWorkflows().length > 0) {
+        <section>
+          <h3>Weak Evidence Workflows</h3>
+          <div class="weak-list">
+            @for (item of weakWorkflows().slice(0, 10); track item.workflowId) {
+              <article class="weak-item">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <p class="muted">{{ item.reason }}</p>
+                </div>
+                <div class="weak-actions">
+                  <span class="pill">Confidence {{ item.confidenceScore }}</span>
+                  <button type="button" class="ghost-button inline" (click)="openWorkflowDetails(item.workflowId)">Inspect</button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (duplicateHints().length > 0) {
+        <section>
+          <h3>Potential Near-Duplicates</h3>
+          <div class="duplicate-list">
+            @for (hint of duplicateHints().slice(0, 12); track hint.hintId) {
+              <article class="duplicate-item">
+                <div>
+                  <strong>{{ hint.primaryEntity }} · {{ hint.similarityScore }}%</strong>
+                  <p class="muted">{{ hint.reason }}</p>
+                  <div class="tag-row compact-row">
+                    @for (name of hint.workflowNames; track name) {
+                      <span class="pill">{{ name }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="duplicate-actions">
+                  @for (workflowId of hint.workflowIds; track workflowId) {
+                    <button type="button" class="ghost-button inline" (click)="openWorkflowDetails(workflowId)">Open</button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </article>
+
+  <div class="review-layout">
+    <section class="left-column">
+      <article class="card panel-card">
+        <header class="panel-header">
+          <h3>Workflow Inventory Catalog</h3>
+        </header>
+
+        @if (loading()) {
+          <div class="panel-body">
+            <app-loading-skeleton [rows]="6" />
+          </div>
+        } @else if (catalogWorkflows().length === 0) {
+          <div class="panel-body">
+            <app-empty-state
+              title="No workflows discovered"
+              description="Adjust grouping or sorting options, or verify backend workflow inventory generation."
+            />
+          </div>
+        } @else {
+          <div class="panel-body result-list">
+            @for (workflow of catalogWorkflows(); track workflow.workflowId + ':' + $index) {
+              <article class="result-item" [class.selected]="isSelected(workflow.workflowId)">
+                <header class="result-header">
+                  <div>
+                    <h4>{{ workflow.name }}</h4>
+                    <p>{{ workflow.intent }}</p>
+                  </div>
+                  <button type="button" class="ghost-button" (click)="openWorkflowDetails(workflow.workflowId)">
+                    {{ isSelected(workflow.workflowId) ? 'Viewing' : 'Open Details' }}
+                  </button>
+                </header>
+
+                <div class="result-metrics">
+                  <span class="pill">Verb: {{ workflow.primaryVerb }}</span>
+                  <span class="pill">Entity: {{ workflow.primaryEntity }}</span>
+                  <span class="pill">Confidence: {{ workflow.confidenceScore }}</span>
+                  <span class="pill">Steps: {{ workflow.stepCount }}</span>
+                  <span class="pill">Prerequisites: {{ workflow.preconditionCount }}</span>
+                  <span class="pill">Fields: {{ workflow.fieldRequirementCount }}</span>
+                  <span class="pill">Artifacts: {{ workflow.artifactCount }}</span>
+                  @if (hasQuery()) {
+                    <span class="pill">Relevance: {{ workflow.relevanceScore }}</span>
+                  }
+                </div>
+
+                <div class="tag-row">
+                  @if (searchMatchFor(workflow.workflowId); as match) {
+                    @for (term of match.matchedTerms; track term) {
+                      <span class="pill term-pill">{{ term }}</span>
+                    }
+                  } @else {
+                    @for (tag of workflow.tags; track tag) {
+                      <span class="pill">{{ tag }}</span>
+                    }
+                  }
+                </div>
+
+                <p class="muted result-reason">{{ workflow.reason }}</p>
+              </article>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="card panel-card">
+        <header class="panel-header">
+          <h3>Feature Recipe Lookup</h3>
+        </header>
+
+        @if (loading()) {
+          <div class="panel-body">
+            <app-loading-skeleton [rows]="5" />
+          </div>
+        } @else if (selectedRecipe()) {
+          <div class="panel-body recipe-list">
+            <details class="recipe-item" open>
+              <summary>
+                <div class="recipe-summary">
+                  <div>
+                    <strong>{{ selectedRecipe()?.workflowName }}</strong>
+                    <p>Match score {{ selectedRecipe()?.matchScore }}</p>
+                  </div>
+                  @if (selectedRecipe()?.query) {
+                    <span class="pill">Query: {{ selectedRecipe()?.query }}</span>
+                  }
+                </div>
+              </summary>
+
+              <div class="recipe-body">
+                <div class="recipe-block">
+                  <h4>Likely Execution Sequence</h4>
+                  <ol>
+                    @for (step of selectedRecipe()?.sequence ?? []; track step) {
+                      <li>{{ step }}</li>
+                    }
+                  </ol>
+                </div>
+
+                <div class="recipe-block">
+                  <h4>Likely Required Entities</h4>
+                  <div class="tag-row">
+                    @for (entity of selectedRecipe()?.requiredEntities ?? []; track entity) {
+                      <span class="pill">{{ entity }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="recipe-block">
+                  <h4>Likely Required Fields</h4>
+                  <div class="tag-row">
+                    @for (field of selectedRecipe()?.requiredFields ?? []; track field) {
+                      <span class="pill">{{ field }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        } @else if (recipes().length === 0) {
+          <div class="panel-body">
+            <app-empty-state
+              title="No recipe selected"
+              description="Select a discovered workflow to load deterministic recipe details."
+            />
+          </div>
+        } @else {
+          <div class="panel-body recipe-list">
+            @for (recipe of recipes(); track recipe.recipeId + ':' + $index) {
+              <details class="recipe-item" [open]="$index === 0">
+                <summary>
+                  <div class="recipe-summary">
+                    <div>
+                      <strong>{{ recipe.workflowName }}</strong>
+                      <p>Match score {{ recipe.matchScore }}</p>
+                    </div>
+                    <button type="button" class="ghost-button inline" (click)="openWorkflowDetails(recipe.workflowId)">
+                      Open Workflow
+                    </button>
+                  </div>
+                </summary>
+
+                <div class="recipe-body">
+                  <div class="recipe-block">
+                    <h4>Likely Execution Sequence</h4>
+                    <ol>
+                      @for (step of recipe.sequence; track step) {
+                        <li>{{ step }}</li>
+                      }
+                    </ol>
+                  </div>
+
+                  <div class="recipe-block">
+                    <h4>Likely Required Entities</h4>
+                    <div class="tag-row">
+                      @for (entity of recipe.requiredEntities; track entity) {
+                        <span class="pill">{{ entity }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="recipe-block">
+                    <h4>Likely Required Fields</h4>
+                    <div class="tag-row">
+                      @for (field of recipe.requiredFields; track field) {
+                        <span class="pill">{{ field }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </details>
+            }
+          </div>
+        }
+      </article>
+    </section>
+
+    <section class="right-column">
+      <article class="card panel-card detail-card">
+        <header class="panel-header">
+          <h3>Workflow Details</h3>
+        </header>
+
+        @if (workflowDetailLoading()) {
+          <div class="panel-body">
+            <app-loading-skeleton [rows]="8" />
+          </div>
+        } @else if (!workflowDetail()) {
+          <div class="panel-body">
+            <app-empty-state
+              title="Select a workflow"
+              description="Open details from a search result or recipe to inspect prerequisites, fields, and linked sources."
+            />
+          </div>
+        } @else {
+          <div class="panel-body detail-body">
+            <div class="detail-header">
+              <div class="hero-main">
+                <h4>{{ workflowDetail()?.name }}</h4>
+                <p>{{ workflowDetail()?.summary }}</p>
+                <p class="section-explainer"><strong>Use this when:</strong> {{ workflowHumanSummary()?.useWhen }}</p>
+              </div>
+              <div class="hero-confidence" [title]="sectionHelp('confidence')">
+                <div class="confidence-ring hero-ring" [style.background]="confidenceRingBackground()">
+                  <span class="confidence-ring-center">{{ confidencePercent() }}%</span>
+                </div>
+                <span class="pill">Confidence</span>
+              </div>
+            </div>
+
+            <div class="tag-row">
+              <span class="pill">Entity: {{ workflowDetail()?.primaryEntity }}</span>
+              <span class="pill">Type: {{ workflowDetail()?.primaryVerb }}</span>
+              <span class="pill">Category: {{ workflowDetail()?.source }}</span>
+            </div>
+
+            <p class="muted">{{ workflowDetail()?.reason }}</p>
+
+            <div class="detail-row top-actions">
+              <button type="button" class="ghost-button inline" (click)="expandAllSections()">Expand All</button>
+              <button type="button" class="ghost-button inline" (click)="collapseAllSections()">Collapse All</button>
+            </div>
+
+            <div class="flow-stack">
+              <section class="detail-section flow-card summary-section">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">WF</span>
+                    <h4>
+                      Summary
+                      <span class="help-icon" [title]="sectionHelp('summary')" aria-label="Summary help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">1</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('summary')">
+                      {{ expandSummarySection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+                <p class="section-explainer">Quick overview of when to use this workflow and what it needs.</p>
+
+                @if (expandSummarySection()) {
+                  <ul class="summary-list">
+                    <li>
+                      <strong>Use this when:</strong>
+                      {{ workflowHumanSummary()?.useWhen }}
+                    </li>
+                    <li>
+                      <strong>Before you start:</strong>
+                      {{ workflowHumanSummary()?.beforeStart }}
+                    </li>
+                    <li>
+                      <strong>You need to provide:</strong>
+                      {{ workflowHumanSummary()?.provide }}
+                    </li>
+                  </ul>
+
+                  @if (keyRequiredFields().length > 0) {
+                    <div>
+                      <p class="section-explainer"><strong>Top required fields</strong> for quick setup:</p>
+                      <div class="tag-row">
+                        @for (field of keyRequiredFields(); track field.requirementId) {
+                          <span
+                            class="pill field-kind-pill"
+                            [class.explicit-pill]="isExplicitRequired(field)"
+                            [class.inferred-pill]="isInferredRequired(field)"
+                            [class.contextual-pill]="isContextualField(field)"
+                            [title]="fieldClarityHint(field)">
+                            {{ field.fieldName }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('summary') }}</p>
+                  </details>
+                }
+              </section>
+
+              <section class="detail-section flow-card">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">PR</span>
+                    <h4>
+                      Step 1: Before you start
+                      <span class="help-icon" [title]="sectionHelp('prerequisites')" aria-label="Prerequisite help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">2</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('prerequisites')">
+                      {{ expandPrerequisitesSection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+                <p class="section-explainer">What should already exist before this workflow starts.</p>
+
+                @if (expandPrerequisitesSection()) {
+                  @if (likelyPreconditions().length === 0) {
+                    <p class="muted">No clear prerequisites were found for this workflow.</p>
+                  } @else {
+                    <div class="prereq-flow">
+                      @for (precondition of visiblePreconditions(); track precondition.preconditionId) {
+                        <article class="prereq-node" [class.optional-node]="preconditionState(precondition) === 'Optional'">
+                          <div class="node-header">
+                            <span class="pill" [class.required-pill]="preconditionState(precondition) === 'Required'">
+                              {{ preconditionState(precondition) }}
+                            </span>
+                            <span class="pill">{{ precondition.requirementType }}</span>
+                          </div>
+                          <strong>{{ precondition.entityId }}</strong>
+                          <p class="muted">{{ precondition.description }}</p>
+                        </article>
+                        @if (!$last) {
+                          <span class="flow-arrow">→</span>
+                        }
+                      }
+                    </div>
+
+                    @if (hasLongPrerequisiteSection()) {
+                      <button type="button" class="ghost-button inline" (click)="togglePrerequisiteExpansion()">
+                        {{ showAllPrerequisites() ? 'Show Fewer Prerequisites' : 'Show More Prerequisites' }}
+                      </button>
+                    }
+                  }
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('prerequisites') }}</p>
+                  </details>
+                }
+              </section>
+
+              <section class="detail-section flow-card">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">FD</span>
+                    <h4>
+                      Step 2: What you need to provide
+                      <span class="help-icon" [title]="sectionHelp('fields')" aria-label="Fields help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">3</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('fields')">
+                      {{ expandFieldsSection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+                <p class="section-explainer">Input values grouped by clarity (explicit, inferred, contextual).</p>
+
+                @if (expandFieldsSection()) {
+                  @if (inferredFieldRequirements().length === 0) {
+                    <p class="muted">No likely input fields were found for this workflow.</p>
+                  } @else {
+                    <div class="tag-row">
+                      @for (field of keyRequiredFields(); track field.requirementId) {
+                        <span
+                          class="pill field-kind-pill"
+                          [class.explicit-pill]="isExplicitRequired(field)"
+                          [class.inferred-pill]="isInferredRequired(field)"
+                          [class.contextual-pill]="isContextualField(field)"
+                          [title]="fieldClarityHint(field)">
+                          {{ field.fieldName }}
+                        </span>
+                      }
+                    </div>
+
+                    <table class="table compact-table">
+                      <thead>
+                        <tr>
+                          <th>Field</th>
+                          <th>Type</th>
+                          <th>Clarity</th>
+                          <th>Required</th>
+                          <th>Source</th>
+                          <th>Confidence</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (field of visibleFieldRequirements(); track field.requirementId) {
+                          <tr>
+                            <td>{{ field.fieldName }}</td>
+                            <td>{{ field.dataType }}</td>
+                            <td>
+                              <span
+                                class="pill field-kind-pill"
+                                [class.explicit-pill]="isExplicitRequired(field)"
+                                [class.inferred-pill]="isInferredRequired(field)"
+                                [class.contextual-pill]="isContextualField(field)"
+                                [title]="fieldClarityHint(field)">
+                                {{ fieldClarityLabel(field) }}
+                              </span>
+                            </td>
+                            <td>
+                              <span class="pill" [class.required-pill]="field.isRequired">
+                                {{ field.isRequired ? 'Yes' : 'Optional' }}
+                              </span>
+                            </td>
+                            <td>{{ field.source }}</td>
+                            <td>{{ field.confidenceScore }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+
+                    @if (inferredFieldRequirements().length > 10) {
+                      <button type="button" class="ghost-button inline" (click)="toggleFieldExpansion()">
+                        {{ showAllFields() ? 'Show Fewer Fields' : 'Show More Fields' }}
+                      </button>
+                    }
+                  }
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('fields') }}</p>
+                  </details>
+                }
+              </section>
+
+              <section class="detail-section flow-card">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">ST</span>
+                    <h4>
+                      Step 3: What happens
+                      <span class="help-icon" [title]="sectionHelp('steps')" aria-label="Steps help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">4</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('steps')">
+                      {{ expandStepsSection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+                <p class="section-explainer">Likely action order for this task from start to finish.</p>
+
+                @if (expandStepsSection()) {
+                  <div class="step-flow">
+                    @for (step of stepFlow(); track step.stepId) {
+                      <article
+                        class="step-node"
+                        [class.validation-step]="step.type === 'validation'"
+                        [class.create-step]="step.type === 'create'"
+                        [class.update-step]="step.type === 'update'"
+                        [class.notify-step]="step.type === 'notify'">
+                        <div class="step-node-head">
+                          <span class="step-number">{{ step.sequence }}</span>
+                          <span class="pill">{{ step.typeLabel }}</span>
+                        </div>
+                        <strong>{{ step.title }}</strong>
+                        <p class="muted">{{ step.httpMethod }} {{ step.routeTemplate }}</p>
+                        <p class="muted">{{ step.handlerName }}</p>
+                      </article>
+                      @if (!$last) {
+                        <span class="flow-arrow step-arrow">→</span>
+                      }
+                    }
+                  </div>
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('steps') }}</p>
+                  </details>
+                }
+              </section>
+
+              <section class="detail-section flow-card">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">SR</span>
+                    <h4>
+                      Step 4: Where this is implemented
+                      <span class="help-icon" [title]="sectionHelp('sources')" aria-label="Linked sources help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">5</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('artifacts')">
+                      {{ expandArtifactsSection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+
+                <p class="section-explainer">Evidence links that explain why this workflow is shown.</p>
+
+                @if (expandArtifactsSection()) {
+                  <div class="source-diagram">
+                    @for (signal of confidenceBreakdown(); track signal.key) {
+                      <div class="diagram-node" [class]="'diagram-' + signal.className">
+                        <strong>{{ signal.key }}</strong>
+                        <span>{{ signal.count }}</span>
+                      </div>
+                      @if (!$last) {
+                        <span class="flow-arrow">→</span>
+                      }
+                    }
+                  </div>
+
+                  <div class="source-grid">
+                    @for (group of sourceGroups(); track group.key) {
+                      @if (group.links.length > 0) {
+                        <article
+                          class="source-card"
+                          [class.source-api]="group.key === 'api'"
+                          [class.source-xml]="group.key === 'xml'"
+                          [class.source-db]="group.key === 'db'"
+                          [class.source-other]="group.key === 'other'">
+                          <header class="source-card-header">
+                            <span class="section-icon source-icon">{{ sourceIcon(group) }}</span>
+                            <strong>{{ group.title }}</strong>
+                            <span class="pill">{{ group.links.length }}</span>
+                          </header>
+
+                          <div class="source-list">
+                            @for (link of group.links.slice(0, showAllArtifacts() ? group.links.length : 6); track link.linkId) {
+                              <div class="source-item">
+                                <span class="source-label" [title]="link.artifactId">{{ link.artifactId }}</span>
+                                <span class="source-actions">
+                                  @if (isApiSource(link)) {
+                                    <button type="button" class="ghost-button inline" (click)="copySourceReference(link)">
+                                      {{ copiedArtifactLinkId() === link.linkId ? 'Copied' : 'Copy' }}
+                                    </button>
+                                  }
+
+                                  @if (tableRouteForDbObject(link.dbObjectId); as route) {
+                                    <a class="ghost-button inline" [routerLink]="route">Open Table</a>
+                                  }
+                                </span>
+                              </div>
+                            }
+                          </div>
+                        </article>
+                      }
+                    }
+                  </div>
+
+                  @if ((workflowDetail()?.artifactLinks?.length ?? 0) > 20) {
+                    <button type="button" class="ghost-button inline" (click)="toggleArtifactExpansion()">
+                      {{ showAllArtifacts() ? 'Show Fewer Sources' : 'Show More Sources' }}
+                    </button>
+                  }
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('sources') }}</p>
+                  </details>
+                }
+              </section>
+
+              <section class="detail-section flow-card">
+                <div class="section-head">
+                  <div class="section-title">
+                    <span class="section-icon">CF</span>
+                    <h4>
+                      Step 5: Confidence & Evidence
+                      <span class="help-icon" [title]="sectionHelp('confidence')" aria-label="Confidence help">?</span>
+                    </h4>
+                  </div>
+                  <div class="section-head-actions">
+                    <span class="flow-index">6</span>
+                    <button type="button" class="ghost-button inline" (click)="toggleSection('confidence')">
+                      {{ expandConfidenceSection() ? 'Collapse' : 'Expand' }}
+                    </button>
+                  </div>
+                </div>
+                <p class="section-explainer">How strong the supporting evidence is across linked sources.</p>
+
+                @if (expandConfidenceSection()) {
+                  <div class="confidence-visual" [title]="sectionHelp('confidence')">
+                    <div class="confidence-ring" [style.background]="confidenceRingBackground()">
+                      <span class="confidence-ring-center">{{ confidencePercent() }}%</span>
+                    </div>
+
+                    <div class="signal-list">
+                      @for (signal of confidenceBreakdown(); track signal.key) {
+                        <div class="signal-row">
+                          <span class="signal-label">{{ signal.key }}</span>
+                          <div class="signal-bar">
+                            <span class="signal-fill" [class]="'signal-' + signal.className" [style.width.%]="signal.percent"></span>
+                          </div>
+                          <span class="signal-percent">{{ signal.percent }}%</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="evidence-block">
+                    <strong>Top evidence</strong>
+                    <ul>
+                      @for (reason of visibleEvidenceReasons(); track reason) {
+                        <li>{{ reason }}</li>
+                      }
+                    </ul>
+
+                    @if (evidenceReasons().length > 3) {
+                      <button type="button" class="ghost-button inline" (click)="toggleEvidenceExpansion()">
+                        {{ showAllEvidence() ? 'Show Fewer Reasons' : 'Show More Reasons' }}
+                      </button>
+                    }
+                  </div>
+
+                  <details class="what-means">
+                    <summary>What this means</summary>
+                    <p class="muted">{{ sectionHelp('confidence') }}</p>
+                  </details>
+                }
+              </section>
+            </div>
+          </div>
+        }
+      </article>
+    </section>
+  </div>
+
+  @if (warnings().length > 0) {
+    <article class="card warning-card">
+      <div class="card-body">
+        <h3>Warnings</h3>
+        <ul>
+          @for (warning of warnings(); track warning) {
+            <li>{{ warning }}</li>
+          }
+        </ul>
+      </div>
+    </article>
+  }
+</section>

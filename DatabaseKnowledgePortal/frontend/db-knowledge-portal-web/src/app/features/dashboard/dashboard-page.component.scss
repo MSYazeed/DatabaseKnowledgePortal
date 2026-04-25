@@ -1,0 +1,159 @@
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stat-card {
+  padding: 16px 18px;
+}
+
+.stat-label {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  margin-top: 8px;
+  font-size: 1.8rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.panel {
+  min-height: 220px;
+}
+
+.panel-header {
+  padding: 18px 20px 0;
+}
+
+.panel-header h3 {
+  font-size: 1rem;
+}
+
+.panel-body {
+  padding: 18px 20px 20px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.object-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.object-link {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.object-link:hover {
+  border-color: rgba(73, 214, 197, 0.55);
+  background: rgba(73, 214, 197, 0.08);
+}
+
+.object-link strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.object-link p {
+  font-size: 0.85rem;
+}
+
+.compact .compact-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.compact p {
+  margin-top: 4px;
+  font-size: 0.84rem;
+}
+
+.domain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.domain-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(16, 25, 42, 0.65);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.domain-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(73, 214, 197, 0.55);
+}
+
+.domain-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.domain-card h4 {
+  font-size: 0.98rem;
+}
+
+.domain-card p {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.domain-card footer {
+  display: flex;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1180px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .domain-grid {
+    grid-template-columns: 1fr;
+  }
+}

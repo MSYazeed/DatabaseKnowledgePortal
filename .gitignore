@@ -1,0 +1,34 @@
+# Visual Studio and IDE state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET build artifacts
+**/bin/
+**/obj/
+TestResults/
+*.coverage
+*.coveragexml
+
+# Frontend build/cache artifacts
+**/node_modules/
+**/.angular/
+**/dist/
+**/coverage/
+
+# Backend validation/publish artifacts
+DatabaseKnowledgePortal/backend/artifacts/
+
+# Accidental nested repository metadata
+DatabaseKnowledgePortal/DatabaseKnowledgePortal/
+
+# Logs and local temp files
+*.log
+*.tmp
+*.temp
+
+# OS files
+.DS_Store
+Thumbs.db

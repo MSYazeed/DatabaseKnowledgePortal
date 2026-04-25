@@ -1,0 +1,372 @@
+<section class="page table-page">
+  @if (loading()) {
+    <app-loading-skeleton [rows]="10" />
+  } @else if (!table()) {
+    <app-empty-state
+      title="Table not found"
+      description="The selected table could not be loaded from the metadata service. Check schema and table name."
+    />
+  } @else {
+    <header class="page-header sticky">
+      <div>
+        <h2 class="page-title">{{ table()!.schema }}.{{ table()!.name }}</h2>
+        <p class="page-subtitle">{{ table()!.summary }}</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill">Domain: {{ table()!.domain }}</span>
+        <a class="primary-button" [routerLink]="['/relationships', table()!.schema, table()!.name]">Open Relationship Graph</a>
+      </div>
+    </header>
+
+    <article class="card">
+      <div class="card-body summary-grid">
+        <div>
+          <h3 class="section-title">Primary Key</h3>
+          <p>{{ table()!.primaryKeyColumns.join(', ') || 'Not documented' }}</p>
+        </div>
+        <div>
+          <h3 class="section-title">Row Count</h3>
+          <p>{{ table()!.rowCount ?? 'Pending runtime sampling' }}</p>
+        </div>
+        <div>
+          <h3 class="section-title">Related Tables</h3>
+          <p>{{ relatedTables().length }} local links</p>
+        </div>
+      </div>
+    </article>
+
+    @if (table()!.explanation; as explanation) {
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">Explanation Panel</h3>
+        </div>
+        <div class="card-body explanation-body">
+          <p class="explanation-text">{{ explanation.representation }}</p>
+
+          <div class="explanation-badges">
+            @for (badge of explanation.badges; track badge) {
+              <span class="pill">{{ badge }}</span>
+            }
+          </div>
+
+          <div class="explanation-grid">
+            <section class="explanation-box">
+              <h4>Classification</h4>
+              <p><strong>{{ classificationLabel(explanation.classification) }}</strong></p>
+              <ul>
+                @for (reason of explanation.classificationReasons; track reason) {
+                  <li>{{ reason }}</li>
+                }
+              </ul>
+            </section>
+
+            <section class="explanation-box">
+              <h4>Connectivity</h4>
+              <p><strong>{{ connectivityLabel(explanation.connectivityRole) }}</strong></p>
+              <ul>
+                @for (reason of explanation.connectivityReasons; track reason) {
+                  <li>{{ reason }}</li>
+                }
+              </ul>
+              <p class="muted">
+                Real: {{ explanation.connectionSummary.realRelationshipCount }} |
+                Inferred: {{ explanation.connectionSummary.inferredRelationshipCount }} |
+                Dependencies: {{ explanation.connectionSummary.dependencyCount }} |
+                Score: {{ explanation.connectionSummary.totalConnectionScore }}
+              </p>
+            </section>
+          </div>
+
+          <section class="explanation-box">
+            <h4>Most Connected Tables</h4>
+            @if (explanation.connectionSummary.topConnectedTables.length === 0) {
+              <p class="muted">No connected tables available.</p>
+            } @else {
+              <ul class="connected-list">
+                @for (item of explanation.connectionSummary.topConnectedTables; track item.schema + '.' + item.table + item.relationshipType) {
+                  <li>
+                    <div>
+                      <strong>{{ item.schema }}.{{ item.table }}</strong>
+                      <p class="muted">{{ item.relationshipType }} | {{ sourceLabel(item.source) }} | score {{ item.confidenceScore }}</p>
+                      <p>{{ item.reason }}</p>
+                    </div>
+                    <app-confidence-badge [value]="item.confidence" />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="explanation-box">
+            <h4>Warning Flags</h4>
+            @if (explanation.warnings.length === 0) {
+              <p class="muted">No warning flags detected from current metadata and annotations.</p>
+            } @else {
+              <ul class="warning-list">
+                @for (warning of explanation.warnings; track warning.code + warning.reason) {
+                  <li>
+                    <div>
+                      <strong>{{ warning.message }}</strong>
+                      <p>{{ warning.reason }}</p>
+                    </div>
+                    <span class="pill warning" [class]="'pill warning ' + warningSeverityClass(warning.severity)">{{ warning.severity }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          @if (explanation.debug; as debug) {
+            <details class="explanation-debug">
+              <summary>Debug Rule Trace</summary>
+
+              <div class="debug-block">
+                <h4>Calibrated Thresholds</h4>
+                <div class="debug-grid">
+                  @for (item of debug.appliedThresholds | keyvalue; track item.key) {
+                    <div class="debug-item">
+                      <span class="muted">{{ item.key }}</span>
+                      <strong>{{ item.value }}</strong>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="debug-block">
+                <h4>Classification Scores</h4>
+                <div class="debug-grid">
+                  @for (item of debug.classificationScores | keyvalue; track item.key) {
+                    <div class="debug-item">
+                      <span class="muted">{{ item.key }}</span>
+                      <strong>{{ item.value }}</strong>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="debug-block">
+                <h4>Rule Evaluation</h4>
+                <ul class="trace-list">
+                  @for (rule of debug.ruleTrace; track rule.ruleId + rule.reason + rule.matched) {
+                    <li [class.matched]="rule.matched">
+                      <div>
+                        <strong>{{ rule.ruleId }}</strong>
+                        <p>{{ rule.reason }}</p>
+                        @if (rule.metric || rule.threshold) {
+                          <p class="muted">Metric: {{ rule.metric || 'n/a' }} | Threshold: {{ rule.threshold || 'n/a' }}</p>
+                        }
+                      </div>
+                      <span class="pill">{{ rule.matched ? 'Matched' : 'Not matched' }} ({{ rule.scoreImpact }})</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </details>
+          }
+        </div>
+      </article>
+    }
+
+    <div class="details-grid">
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">Columns</h3>
+        </div>
+        <div class="card-body table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Nullable</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (column of table()!.columns; track column.name) {
+                <tr>
+                  <td>{{ column.name }}</td>
+                  <td>{{ column.dataType }}</td>
+                  <td>
+                    <span class="pill">{{ column.isNullable ? 'Yes' : 'No' }}</span>
+                  </td>
+                  <td>{{ column.description }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">Relationships</h3>
+        </div>
+        <div class="card-body relationship-body">
+          <section>
+            <h4>Foreign Keys Out</h4>
+            @if (table()!.foreignKeysOut.length === 0) {
+              <p class="muted">No outgoing foreign keys documented.</p>
+            } @else {
+              <ul>
+                @for (fk of table()!.foreignKeysOut; track fk.name) {
+                  <li>{{ fkLabel(fk, true) }}</li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section>
+            <h4>Foreign Keys In</h4>
+            @if (table()!.foreignKeysIn.length === 0) {
+              <p class="muted">No incoming foreign keys documented.</p>
+            } @else {
+              <ul>
+                @for (fk of table()!.foreignKeysIn; track fk.name) {
+                  <li>{{ fkLabel(fk, false) }}</li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section>
+            <h4>Schema Relationships (FK)</h4>
+            @if (relatedTables().length === 0) {
+              <p class="muted">No FK-based relationships available.</p>
+            } @else {
+              <ul class="related-list">
+                @for (related of relatedTables(); track related.schema + '.' + related.table + related.relationshipType) {
+                  <li>
+                    <div>
+                      <strong>{{ related.schema }}.{{ related.table }}</strong>
+                      <p class="muted">{{ related.relationshipType }} | {{ sourceLabel(related.source) }} | score {{ related.confidenceScore }}</p>
+                      <p>{{ related.relationshipType }} - {{ related.reason }}</p>
+                    </div>
+                    <app-confidence-badge [value]="related.confidence" />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section>
+            <h4>Inferred Relationships</h4>
+            @if (inferredRelationships().length === 0) {
+              <p class="muted">No inferred relationships found by deterministic rules.</p>
+            } @else {
+              <ul class="related-list inferred">
+                @for (related of inferredRelationships(); track related.schema + '.' + related.table + related.relationshipType + related.source) {
+                  <li>
+                    <div>
+                      <strong>{{ related.schema }}.{{ related.table }}</strong>
+                      <p class="muted">{{ related.relationshipType }} | {{ sourceLabel(related.source) }} | score {{ related.confidenceScore }}</p>
+                      <p>{{ related.reason }}</p>
+                    </div>
+                    <app-confidence-badge [value]="related.confidence" />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">Dependencies</h3>
+        </div>
+        <div class="card-body">
+          @if (dependencies().length === 0) {
+            <p class="muted">No dependent views or procedures currently recorded.</p>
+          } @else {
+            <ul class="dependency-list">
+              @for (dependency of dependencies(); track dependency.objectSchema + '.' + dependency.objectName) {
+                <li>
+                  <div>
+                    <strong>{{ dependency.objectSchema }}.{{ dependency.objectName }}</strong>
+                    <p>{{ dependency.dependencyType }} - {{ dependency.notes }}</p>
+                  </div>
+                  <app-object-type-badge [type]="dependencyObjectType(dependency.objectType)" />
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h3 class="card-title">Notes & Annotations</h3>
+        </div>
+        <div class="card-body notes-body">
+          <label>
+            <span class="muted">Title</span>
+            <input class="input" [ngModel]="annotationTitle()" (ngModelChange)="annotationTitle.set($event)" />
+          </label>
+          <label>
+            <span class="muted">Description</span>
+            <input class="input" [ngModel]="annotationDescription()" (ngModelChange)="annotationDescription.set($event)" />
+          </label>
+          <label>
+            <span class="muted">Notes</span>
+            <textarea class="textarea" [ngModel]="annotationNotes()" (ngModelChange)="annotationNotes.set($event)"></textarea>
+          </label>
+          <div class="annotation-grid">
+            <label>
+              <span class="muted">Domain</span>
+              <input class="input" [ngModel]="annotationDomain()" (ngModelChange)="annotationDomain.set($event)" />
+            </label>
+            <label>
+              <span class="muted">Tags (comma separated)</span>
+              <input class="input" [ngModel]="annotationTags()" (ngModelChange)="annotationTags.set($event)" />
+            </label>
+          </div>
+          <label class="deprecated-toggle">
+            <input type="checkbox" [ngModel]="annotationIsDeprecated()" (ngModelChange)="annotationIsDeprecated.set($event)" />
+            <span>Mark as deprecated</span>
+          </label>
+          <div class="annotation-actions">
+            <button class="primary-button" type="button" (click)="saveAnnotation()" [disabled]="saveInProgress()">
+              {{ saveInProgress() ? 'Saving...' : (editingAnnotationId() ? 'Update Annotation' : 'Save Annotation') }}
+            </button>
+            @if (editingAnnotationId()) {
+              <button class="ghost-button" type="button" (click)="cancelEdit()">Cancel Edit</button>
+            }
+          </div>
+
+          <div class="notes-list">
+            @if (annotations().length === 0) {
+              <p class="muted">No annotations yet. Add context for future readers.</p>
+            } @else {
+              @for (note of annotations(); track note.id) {
+                <article class="note-item">
+                  <header>
+                    <strong>{{ note.title }}</strong>
+                    <span class="muted">{{ note.updatedAtUtc | date: 'medium' }}</span>
+                  </header>
+                  @if (note.description) {
+                    <p>{{ note.description }}</p>
+                  }
+                  <p>{{ note.notes }}</p>
+                  <div class="note-meta">
+                    <span class="pill">Domain: {{ note.domain || 'n/a' }}</span>
+                    @if (note.isDeprecated) {
+                      <span class="pill deprecated">Deprecated</span>
+                    }
+                    @for (tag of note.tags; track tag) {
+                      <span class="pill">{{ tag }}</span>
+                    }
+                  </div>
+                  <div class="note-actions">
+                    <button class="ghost-button" type="button" (click)="editAnnotation(note)">Edit</button>
+                    <button class="ghost-button danger" type="button" (click)="deleteAnnotation(note.id)">Delete</button>
+                  </div>
+                </article>
+              }
+            }
+          </div>
+        </div>
+      </article>
+    </div>
+  }
+</section>

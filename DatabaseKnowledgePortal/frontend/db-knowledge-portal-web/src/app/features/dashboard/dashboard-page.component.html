@@ -1,0 +1,99 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Database Knowledge Dashboard</h2>
+      <p class="page-subtitle">
+        A calm, explanation-first view into legacy SQL complexity. Start from search, recent objects, or domain entry points.
+      </p>
+    </div>
+    <a routerLink="/catalog" class="primary-button">Open Full Catalog</a>
+  </header>
+
+  @if (!overview()) {
+    <app-loading-skeleton [rows]="6" />
+  } @else {
+    <div class="stats grid">
+      @for (card of statCards(); track card.label) {
+        <article class="card stat-card">
+          <p class="stat-label">{{ card.label }}</p>
+          <h3 class="stat-value">{{ card.value }}</h3>
+        </article>
+      }
+    </div>
+
+    <div class="dashboard-grid">
+      <article class="card panel">
+        <div class="panel-header">
+          <h3>Recently Viewed</h3>
+        </div>
+        <div class="panel-body">
+          @if (recentlyViewed().length === 0) {
+            <app-empty-state title="No history yet" description="Start exploring from catalog to build your recent context." />
+          } @else {
+            <ul class="object-list">
+              @for (item of recentlyViewed(); track item.id) {
+                <li>
+                  <a [routerLink]="tableRoute(item)" class="object-link">
+                    <div>
+                      <strong>{{ item.schema }}.{{ item.name }}</strong>
+                      <p>{{ item.summary }}</p>
+                    </div>
+                    <app-object-type-badge [type]="item.objectType" />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-header">
+          <h3>Top Connected Tables</h3>
+        </div>
+        <div class="panel-body">
+          @if (topConnectedTables().length === 0) {
+            <app-empty-state title="No relationships yet" description="Connected table ranking appears once metadata is loaded." />
+          } @else {
+            <ul class="object-list compact">
+              @for (item of topConnectedTables(); track item.id) {
+                <li>
+                  <div class="compact-item">
+                    <div>
+                      <a [routerLink]="tableRoute(item)">{{ item.schema }}.{{ item.name }}</a>
+                      <p>{{ item.connectionScore }} linked objects</p>
+                    </div>
+                    <a [routerLink]="relationshipRoute(item)" class="ghost-button">Graph</a>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+
+      <article class="card panel full-width">
+        <div class="panel-header">
+          <h3>Domain Shortcuts</h3>
+        </div>
+        <div class="panel-body">
+          <div class="domain-grid">
+            @for (domain of domains(); track domain.key) {
+              <a [routerLink]="['/catalog']" [queryParams]="{ q: domain.key }" class="domain-card">
+                <header>
+                  <h4>{{ domain.displayName }}</h4>
+                  <span class="pill">{{ domain.tables }} tables</span>
+                </header>
+                <p>{{ domain.description }}</p>
+                <footer>
+                  <span>{{ domain.views }} views</span>
+                  <span>{{ domain.storedProcedures }} procedures</span>
+                </footer>
+              </a>
+            }
+          </div>
+        </div>
+      </article>
+    </div>
+  }
+</section>

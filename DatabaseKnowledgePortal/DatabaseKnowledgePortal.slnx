@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/DbKnowledgePortal.Api.Tests/DbKnowledgePortal.Api.Tests.csproj" />
+    <Project Path="backend/DbKnowledgePortal.Api/DbKnowledgePortal.Api.csproj" />
+  </Folder>
+</Solution>

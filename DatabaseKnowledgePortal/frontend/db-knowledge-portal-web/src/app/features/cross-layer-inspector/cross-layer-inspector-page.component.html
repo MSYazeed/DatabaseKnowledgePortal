@@ -1,0 +1,221 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Cross-Layer Inspector</h2>
+      <p class="page-subtitle">
+        Review deterministic high-confidence chains across DB object, API endpoint/service, and XML configuration usage.
+      </p>
+    </div>
+  </header>
+
+  <article class="card controls">
+    <div class="control-row">
+      <div class="control-group">
+        <span class="control-label">Minimum Confidence</span>
+        <div class="chip-row">
+          @for (option of confidenceOptions; track option) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="minimumConfidence() === option"
+              (click)="setMinimumConfidence(option)">
+              {{ option }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Group By</span>
+        <div class="chip-row">
+          @for (option of groupOptions; track option) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="groupBy() === option"
+              (click)="setGroupBy(option)">
+              {{ option === 'db' ? 'DB Object' : 'API Endpoint' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <label class="search-group" for="cross-layer-search">
+        <span class="control-label">Search</span>
+        <input
+          id="cross-layer-search"
+          class="input"
+          placeholder="Search DB object, route, handler, XML path, reason, evidence"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)" />
+      </label>
+    </div>
+
+    <div class="status-row">
+      <span class="pill">Total Chains: {{ result()?.totalChains ?? 0 }}</span>
+      <span class="pill">Shown: {{ filteredChains().length }}</span>
+      <span class="pill">Groups: {{ totalGroupCount() }}</span>
+      <span class="pill">Generated: {{ (result()?.generatedAtUtc ?? '') | date: 'short' }}</span>
+    </div>
+  </article>
+
+  @if (loading()) {
+    <app-loading-skeleton [rows]="8" />
+  } @else if (filteredChains().length === 0) {
+    <app-empty-state
+      title="No chains found"
+      description="Try lowering the confidence threshold or broadening the search to inspect more deterministic chains."
+    />
+  } @else {
+    @if ((result()?.confidenceRules?.length ?? 0) > 0) {
+      <article class="card rules-card">
+        <div class="card-body">
+          <h3>Deterministic Confidence Rules</h3>
+          <ul>
+            @for (rule of result()?.confidenceRules ?? []; track rule) {
+              <li>{{ rule }}</li>
+            }
+          </ul>
+        </div>
+      </article>
+    }
+
+    <div class="group-list">
+      @for (group of groupedChains(); track group.groupKey) {
+        <article class="card group-card">
+          <header class="group-header">
+            <div>
+              <h3>{{ groupLabel(group.groupBy) }}: {{ group.groupKey }}</h3>
+            </div>
+            <span class="pill">{{ group.count }} chain(s)</span>
+          </header>
+
+          <div class="chain-list">
+            @for (chain of group.chains; track chain.chainId) {
+              <details class="chain-item" [open]="$index === 0">
+                <summary>
+                  <div class="chain-summary">
+                    <div class="chain-route">
+                      <strong>{{ chain.dbObjectId }}</strong>
+                      <span class="arrow">→</span>
+                      <span>{{ chain.apiRoute || chain.apiEndpointId }}</span>
+                      <span class="arrow">→</span>
+                      <span>{{ chain.xmlDocumentPath }}</span>
+                      @if (chain.xmlBindingPath) {
+                        <span class="arrow">→</span>
+                        <span>{{ chain.xmlBindingPath }}</span>
+                      }
+                    </div>
+
+                    <div class="summary-badges">
+                      <span
+                        class="pill confidence-pill"
+                        [class.high]="chain.overallConfidence === 'High'"
+                        [class.medium]="chain.overallConfidence === 'Medium'"
+                        [class.low]="chain.overallConfidence === 'Low'">
+                        {{ chain.overallConfidence }} · {{ chain.overallConfidenceScore }}
+                      </span>
+                      <span class="pill signal-pill" [class.strong]="isPotentiallyMeaningful(chain)" [class.review]="!isPotentiallyMeaningful(chain)">
+                        {{ isPotentiallyMeaningful(chain) ? 'Strong signal' : 'Needs review' }}
+                      </span>
+                    </div>
+                  </div>
+                </summary>
+
+                <div class="chain-body">
+                  <div class="meta-grid">
+                    <div class="meta-card">
+                      <h4>API Handler</h4>
+                      <p>{{ chain.apiHandlerName || 'n/a' }}</p>
+                    </div>
+                    <div class="meta-card">
+                      <h4>API Source</h4>
+                      <p>{{ chain.apiSourceFilePath || 'n/a' }}</p>
+                    </div>
+                    <div class="meta-card">
+                      <h4>XML Document</h4>
+                      <p>{{ chain.xmlDocumentPath || 'n/a' }}</p>
+                    </div>
+                    <div class="meta-card">
+                      <h4>XML Binding Kind</h4>
+                      <p>{{ chain.xmlBindingKind || 'document-level' }}</p>
+                    </div>
+                    <div class="meta-card service-card">
+                      <h4>API Services</h4>
+                      @if (chain.apiServiceTypes.length > 0) {
+                        <div class="service-list">
+                          @for (serviceType of chain.apiServiceTypes; track serviceType) {
+                            <span class="pill service-pill">{{ serviceType }}</span>
+                          }
+                        </div>
+                      } @else {
+                        <p>none detected</p>
+                      }
+                    </div>
+                    <div class="meta-card action-card">
+                      <h4>Inspect DB Object</h4>
+                      @if (tableRouteForChain(chain); as route) {
+                        <a class="ghost-button" [routerLink]="route">Open Table Details</a>
+                      } @else {
+                        <p>table route unavailable</p>
+                      }
+                    </div>
+                  </div>
+
+                  <table class="table link-table">
+                    <thead>
+                      <tr>
+                        <th>Source</th>
+                        <th>Confidence</th>
+                        <th>Score</th>
+                        <th>Reason</th>
+                        <th>Evidence</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (link of chain.links; track link.linkId) {
+                        <tr>
+                          <td>
+                            <div class="source-cell">
+                              <strong>{{ link.source }}</strong>
+                              <small>{{ link.linkType }}</small>
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              class="pill confidence-pill"
+                              [class.high]="link.confidence === 'High'"
+                              [class.medium]="link.confidence === 'Medium'"
+                              [class.low]="link.confidence === 'Low'">
+                              {{ link.confidence }}
+                            </span>
+                          </td>
+                          <td>{{ link.confidenceScore }}</td>
+                          <td>{{ link.reason }}</td>
+                          <td class="evidence-cell">{{ link.evidence }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if ((result()?.warnings?.length ?? 0) > 0) {
+    <article class="card warning-card">
+      <div class="card-body">
+        <h3>Warnings</h3>
+        <ul>
+          @for (warning of result()?.warnings ?? []; track warning) {
+            <li>{{ warning }}</li>
+          }
+        </ul>
+      </div>
+    </article>
+  }
+</section>

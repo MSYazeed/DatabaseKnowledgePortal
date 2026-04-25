@@ -1,0 +1,80 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Catalog</h2>
+      <p class="page-subtitle">
+        Search across tables, columns, views, and procedures. Use type filters to isolate the signal you need.
+      </p>
+    </div>
+  </header>
+
+  <article class="card filters">
+    <div class="search-row">
+      <input
+        class="input"
+        placeholder="Search by object name, schema, summary, domain"
+        [value]="search()"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+      <span class="pill muted">{{ activeTypeCountLabel() }}</span>
+    </div>
+    <div class="type-filters">
+      @for (type of typeOptions; track type) {
+        <button type="button" class="filter-chip" [class.active]="isTypeActive(type)" (click)="toggleType(type)">
+          {{ type }}
+        </button>
+      }
+    </div>
+  </article>
+
+  @if (loading()) {
+    <app-loading-skeleton [rows]="8" />
+  } @else if (objects().length === 0) {
+    <app-empty-state
+      title="No matching objects"
+      description="Try a broader search term, or enable more object type filters to widen the catalog view."
+    />
+  } @else {
+    <article class="card">
+      <div class="card-body catalog-table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Object</th>
+              <th>Type</th>
+              <th>Domain</th>
+              <th>Summary</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of objects(); track item.id) {
+              <tr>
+                <td>
+                  <div class="object-cell">
+                    <strong>{{ item.schema }}.{{ item.name }}</strong>
+                    <small>{{ item.id }}</small>
+                  </div>
+                </td>
+                <td>
+                  <app-object-type-badge [type]="item.objectType" />
+                </td>
+                <td>
+                  <span class="pill">{{ item.domain }}</span>
+                </td>
+                <td>{{ item.summary }}</td>
+                <td>
+                  @if (tableRoute(item); as route) {
+                    <a class="ghost-button" [routerLink]="route">Details</a>
+                  } @else {
+                    <span class="muted">Catalog only</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+</section>

@@ -1,0 +1,60 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">DK</div>
+      <div>
+        <h1>DB Knowledge Portal</h1>
+        <p>Legacy SQL transparency</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span>Overview</span>
+      </a>
+      <a routerLink="/catalog" routerLinkActive="active" class="nav-item">
+        <span>Catalog</span>
+      </a>
+      <a routerLink="/domains" routerLinkActive="active" class="nav-item">
+        <span>Domains</span>
+      </a>
+      <a routerLink="/relationships/dbo/Orders" routerLinkActive="active" class="nav-item">
+        <span>Relationship Explorer</span>
+      </a>
+      <a routerLink="/cross-layer" routerLinkActive="active" class="nav-item">
+        <span>Cross-Layer Inspector</span>
+      </a>
+      <a routerLink="/workflows" routerLinkActive="active" class="nav-item">
+        <span>Workflow Discovery</span>
+      </a>
+    </nav>
+
+    <section class="sidebar-note card">
+      <h3>Read-only Mode</h3>
+      <p>
+        This portal documents metadata and inferred links. It never writes to the legacy transactional database.
+      </p>
+    </section>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <label class="search-shell" for="global-search">
+        <span>Search</span>
+        <input
+          id="global-search"
+          class="input"
+          placeholder="Find tables, views, procedures, or columns"
+          [value]="globalSearch()"
+          (input)="globalSearch.set($any($event.target).value)"
+          (keydown.enter)="runGlobalSearch()"
+        />
+      </label>
+      <button class="primary-button" type="button" (click)="runGlobalSearch()">Open Catalog</button>
+    </header>
+
+    <section class="content-area">
+      <router-outlet />
+    </section>
+  </main>
+</div>

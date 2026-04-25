@@ -1,0 +1,122 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Relationship Explorer</h2>
+      <p class="page-subtitle">
+        Focused local graph around a selected table. Direct and inferred links are shown with confidence labels.
+      </p>
+    </div>
+    @if (focusNode(); as focus) {
+      <a class="ghost-button" [routerLink]="['/tables', focus.schema, focus.table]">Open Table Details</a>
+    }
+  </header>
+
+  @if (loading()) {
+    <app-loading-skeleton [rows]="8" />
+  } @else if (!graph()) {
+    <app-empty-state title="Graph unavailable" description="No relationship graph could be generated for this table." />
+  } @else {
+    <div class="explorer-grid">
+      <article class="card canvas-panel">
+        <div class="card-header">
+          <h3 class="card-title">Local Graph Canvas</h3>
+        </div>
+        <div class="card-body">
+          <div class="canvas">
+            @if (focusNode(); as focus) {
+              <button
+                class="graph-node focus"
+                type="button"
+                [class.active]="selectedNodeId() === focus.id"
+                (click)="selectNode(focus.id)"
+              >
+                <strong>{{ focus.schema }}.{{ focus.table }}</strong>
+                <small>Focus table</small>
+              </button>
+            }
+
+            @for (node of ringNodes(); track node.id; let idx = $index) {
+              <button
+                type="button"
+                class="graph-node ring"
+                [class.active]="selectedNodeId() === node.id"
+                [ngStyle]="nodePosition(idx, ringNodes().length)"
+                (click)="selectNode(node.id)"
+              >
+                <strong>{{ node.schema }}.{{ node.table }}</strong>
+                <small>{{ node.role }}</small>
+              </button>
+            }
+          </div>
+
+          <div class="edge-list">
+            @if (realEdges().length > 0) {
+              <h4 class="edge-group-title">FK Relationships</h4>
+            }
+            @for (edge of realEdges(); track edge.fromId + edge.toId + edge.label) {
+              <div class="edge-item">
+                <p><strong>{{ edge.fromId }}</strong> -> <strong>{{ edge.toId }}</strong></p>
+                <div class="edge-meta">
+                  <span class="pill">{{ edge.label }}</span>
+                  <span class="pill source">{{ sourceLabel(edge.source) }}</span>
+                  <span class="pill">Score {{ edge.confidenceScore }}</span>
+                  <app-confidence-badge [value]="edge.confidence" />
+                </div>
+              </div>
+            }
+
+            @if (inferredEdges().length > 0) {
+              <h4 class="edge-group-title">Inferred Relationships</h4>
+            }
+            @for (edge of inferredEdges(); track edge.fromId + edge.toId + edge.label + edge.source) {
+              <div class="edge-item inferred">
+                <p><strong>{{ edge.fromId }}</strong> -> <strong>{{ edge.toId }}</strong></p>
+                <div class="edge-meta">
+                  <span class="pill">{{ edge.label }}</span>
+                  <span class="pill source">{{ sourceLabel(edge.source) }}</span>
+                  <span class="pill">Score {{ edge.confidenceScore }}</span>
+                  <app-confidence-badge [value]="edge.confidence" />
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </article>
+
+      <aside class="card detail-panel">
+        <div class="card-header">
+          <h3 class="card-title">Selection Details</h3>
+        </div>
+        <div class="card-body">
+          @if (selectedNode(); as selected) {
+            <h4>{{ selected.schema }}.{{ selected.table }}</h4>
+            <p class="muted">{{ selected.role }}</p>
+          }
+
+          <section class="inferred-section">
+            <h4>Inferred Relationships</h4>
+            @if (graph()!.inferredRelationships.length === 0) {
+              <p class="muted">No inferred links for this local view.</p>
+            } @else {
+              <ul>
+                @for (relation of graph()!.inferredRelationships; track relation.sourceTable + relation.targetTable + relation.reason) {
+                  <li>
+                    <div>
+                      <strong>{{ relation.sourceSchema }}.{{ relation.sourceTable }}</strong>
+                      <p>
+                        {{ relation.sourceColumn }} -> {{ relation.targetSchema }}.{{ relation.targetTable }}.{{ relation.targetColumn }}
+                      </p>
+                      <p class="muted">{{ relation.relationshipType }} | {{ sourceLabel(relation.source) }} | score {{ relation.confidenceScore }}</p>
+                      <p class="muted">{{ relation.reason }}</p>
+                    </div>
+                    <app-confidence-badge [value]="relation.confidence" />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

@@ -1,0 +1,56 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Domain Explorer</h2>
+      <p class="page-subtitle">
+        Group technical objects by business context so stakeholders can reason about impact and ownership.
+      </p>
+    </div>
+  </header>
+
+  @if (domains().length === 0) {
+    <app-loading-skeleton [rows]="6" />
+  } @else {
+    <div class="domain-grid">
+      @for (domain of domains(); track domain.key) {
+        <article class="card domain-card">
+          <header>
+            <div>
+              <h3>{{ domain.displayName }}</h3>
+              <p>{{ domain.description }}</p>
+            </div>
+            <span class="pill">{{ domain.key }}</span>
+          </header>
+
+          <div class="counts">
+            <div>
+              <strong>{{ domain.tables }}</strong>
+              <span>Tables</span>
+            </div>
+            <div>
+              <strong>{{ domain.views }}</strong>
+              <span>Views</span>
+            </div>
+            <div>
+              <strong>{{ domain.storedProcedures }}</strong>
+              <span>Procedures</span>
+            </div>
+          </div>
+
+          <div class="highlights">
+            <h4>Highlighted Objects</h4>
+            <div class="highlight-list">
+              @for (item of domain.highlightTables; track item) {
+                <a [routerLink]="['/catalog']" [queryParams]="{ q: item }" class="highlight-pill">{{ item }}</a>
+              }
+            </div>
+          </div>
+
+          <footer>
+            <a class="ghost-button" [routerLink]="['/catalog']" [queryParams]="{ q: domain.key }">Explore Domain Catalog</a>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>

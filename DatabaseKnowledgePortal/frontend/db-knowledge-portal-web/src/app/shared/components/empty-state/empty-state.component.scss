@@ -1,0 +1,31 @@
+.empty {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+  border-radius: 16px;
+}
+
+.empty-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(73, 214, 197, 0.15);
+  border: 1px solid rgba(73, 214, 197, 0.35);
+  color: #89e7da;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+  max-width: 40ch;
+}

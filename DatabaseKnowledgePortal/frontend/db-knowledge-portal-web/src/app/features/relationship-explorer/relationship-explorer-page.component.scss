@@ -1,0 +1,145 @@
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+}
+
+.canvas-panel .card-body {
+  display: grid;
+  gap: 18px;
+}
+
+.canvas {
+  position: relative;
+  min-height: 430px;
+  border: 1px dashed rgba(128, 157, 207, 0.3);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at center, rgba(73, 214, 197, 0.08), transparent 55%),
+    rgba(10, 17, 31, 0.9);
+  overflow: hidden;
+}
+
+.graph-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--line);
+  background: rgba(16, 25, 42, 0.92);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 11px;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.graph-node strong {
+  font-size: 0.88rem;
+}
+
+.graph-node small {
+  color: var(--text-dim);
+}
+
+.graph-node.focus {
+  left: 50%;
+  top: 50%;
+  border-color: rgba(73, 214, 197, 0.45);
+  background: rgba(20, 38, 56, 0.95);
+  box-shadow: 0 12px 30px rgba(5, 17, 30, 0.6);
+}
+
+.graph-node.ring:hover,
+.graph-node.active {
+  border-color: rgba(73, 214, 197, 0.6);
+  background: rgba(25, 43, 66, 0.92);
+}
+
+.edge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.edge-group-title {
+  margin: 2px 2px 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.edge-item {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.edge-item.inferred {
+  border-color: rgba(244, 184, 91, 0.35);
+}
+
+.edge-item p {
+  margin: 0;
+}
+
+.edge-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.source {
+  color: #9ac5ff;
+}
+
+.detail-panel .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.inferred-section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inferred-section li {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.inferred-section p {
+  margin-top: 4px;
+  font-size: 0.83rem;
+}
+
+@media (max-width: 1180px) {
+  .explorer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas {
+    min-height: 500px;
+  }
+
+  .graph-node {
+    min-width: 145px;
+  }
+}
